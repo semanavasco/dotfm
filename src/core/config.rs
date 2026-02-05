@@ -8,6 +8,7 @@ pub struct Config {
     pub author: String,
     pub files: Option<HashMap<String, String>>,
     pub packages: Option<HashMap<String, PackageManager>>,
+    pub hooks: Option<Hooks>,
 }
 
 impl Config {
@@ -17,6 +18,7 @@ impl Config {
             author,
             files: None,
             packages: None,
+            hooks: None,
         }
     }
 
@@ -63,5 +65,45 @@ impl PackageManager {
                 self.optional.join(" ")
             )
         }
+    }
+}
+
+#[derive(Debug, serde::Serialize, serde::Deserialize)]
+pub struct Hooks {
+    pre_push: Option<String>,
+    post_push: Option<String>,
+    pre_pull: Option<String>,
+    post_pull: Option<String>,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn serialize_hooks() {
+        let config = Config {
+            name: "dotfiles".to_string(),
+            author: "svasco".to_string(),
+            files: None,
+            packages: None,
+            hooks: Some(Hooks {
+                pre_push: None,
+                post_push: None,
+                pre_pull: Some("$HOME/dotfiles/pre_pull.sh".to_string()),
+                post_pull: None,
+            }),
+        };
+
+        let config_str = toml::to_string(&config).expect("Couldn't parse config");
+
+        assert_eq!(
+            config_str,
+            r#"name = "dotfiles"
+author = "svasco"
+
+[hooks]
+pre_pull = "$HOME/dotfiles/pre_pull.sh""#
+        )
     }
 }
