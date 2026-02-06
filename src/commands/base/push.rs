@@ -1,9 +1,9 @@
-use crate::GlobalConfig;
-use crate::core::error::Error;
-use crate::core::paths;
-use crate::core::repo::Repo;
-use std::os::unix::fs;
-use std::path::PathBuf;
+use std::{os::unix::fs, path::PathBuf};
+
+use crate::{
+    GlobalConfig,
+    core::{config::HookType, error::Error, hooks, paths, repo::Repo},
+};
 
 pub fn push(
     repository: Option<PathBuf>,
@@ -13,6 +13,9 @@ pub fn push(
 ) -> Result<(), Error> {
     let repo_path = GlobalConfig::get_repository_path(repository)?;
     let repo = Repo::load_at(repo_path)?;
+
+    hooks::run(repo.config.hooks.as_ref(), &HookType::PrePush, repo.root())?;
+
     let repo_files = match &repo.config.files {
         Some(files) => files,
         None => {
@@ -80,5 +83,8 @@ pub fn push(
         }
         println!("Pushed {} to {}", &name, path.display());
     }
+
+    hooks::run(repo.config.hooks.as_ref(), &HookType::PostPush, repo.root())?;
+
     Ok(())
 }

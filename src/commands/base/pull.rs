@@ -1,12 +1,16 @@
-use crate::GlobalConfig;
-use crate::core::error::Error;
-use crate::core::paths;
-use crate::core::repo::Repo;
 use std::path::PathBuf;
+
+use crate::{
+    GlobalConfig,
+    core::{config::HookType, error::Error, hooks, paths, repo::Repo},
+};
 
 pub fn pull(repository: Option<PathBuf>, names: Option<Vec<String>>) -> Result<(), Error> {
     let repo_path = GlobalConfig::get_repository_path(repository)?;
     let repo = Repo::load_at(repo_path)?;
+
+    hooks::run(repo.config.hooks.as_ref(), &HookType::PrePull, repo.root())?;
+
     let repo_files = match &repo.config.files {
         Some(files) => files,
         None => {
@@ -82,5 +86,8 @@ pub fn pull(repository: Option<PathBuf>, names: Option<Vec<String>>) -> Result<(
 
         println!("Pulled {} from {}", name, local_path.display());
     }
+
+    hooks::run(repo.config.hooks.as_ref(), &HookType::PostPull, repo.root())?;
+
     Ok(())
 }

@@ -2,6 +2,8 @@ use std::path::PathBuf;
 
 use clap::{Parser, Subcommand, ValueHint};
 
+use crate::core::config::HookType;
+
 #[derive(Parser, Debug)]
 #[command(version, about = "A simple dotfiles manager", long_about = None, author = "svasco")]
 pub struct Cli {
@@ -113,6 +115,12 @@ pub enum Commands {
         #[arg(short, long, value_name = "PATH")]
         repository: Option<PathBuf>,
     },
+
+    /// Manage hooks (scripts that run before/after operations)
+    Hook {
+        #[clap(subcommand)]
+        commands: Hook,
+    },
 }
 
 #[derive(Subcommand, Debug)]
@@ -191,6 +199,33 @@ pub enum PackageManager {
     Remove {
         /// The name of the package manager to remove
         name: String,
+
+        /// Use repository at provided directory path
+        #[arg(short, long, value_name = "PATH")]
+        repository: Option<PathBuf>,
+    },
+}
+
+#[derive(Subcommand, Debug)]
+pub enum Hook {
+    /// Set a hook to run before/after an operation
+    Set {
+        /// The hook type to set
+        hook: HookType,
+
+        /// The path to the executable script to run
+        #[arg(value_hint = ValueHint::FilePath)]
+        path: String,
+
+        /// Use repository at provided directory path
+        #[arg(short, long, value_name = "PATH")]
+        repository: Option<PathBuf>,
+    },
+
+    /// Remove a hook
+    Remove {
+        /// The hook type to remove
+        hook: HookType,
 
         /// Use repository at provided directory path
         #[arg(short, long, value_name = "PATH")]

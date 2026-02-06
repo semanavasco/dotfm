@@ -1,6 +1,6 @@
 use clap::Parser;
 use dotfm::commands;
-use dotfm::core::cli::{Cli, Commands, Package, PackageManager};
+use dotfm::core::cli::{Cli, Commands, Hook, Package, PackageManager};
 
 fn main() {
     let cli = Cli::parse();
@@ -61,6 +61,15 @@ fn main() {
                     commands::package::remove_manager(repository, name)
                 }
             },
+        },
+
+        Commands::Hook { commands } => match commands {
+            Hook::Set {
+                hook,
+                path,
+                repository,
+            } => commands::hook::set(repository, hook, path),
+            Hook::Remove { hook, repository } => commands::hook::remove(repository, hook),
         },
     };
 
