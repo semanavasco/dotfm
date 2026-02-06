@@ -1,7 +1,14 @@
 use std::path::PathBuf;
 
-use crate::GlobalConfig;
-use crate::core::{config::PackageManager, error::Error, repo::Repo};
+use crate::{
+    GlobalConfig,
+    core::{
+        config::{HookType, PackageManager},
+        error::Error,
+        hooks,
+        repo::Repo,
+    },
+};
 
 pub fn install(
     repository: Option<PathBuf>,
@@ -10,6 +17,12 @@ pub fn install(
 ) -> Result<(), Error> {
     let repo_path = GlobalConfig::get_repository_path(repository)?;
     let repo = Repo::load_at(repo_path)?;
+
+    hooks::run(
+        repo.config.hooks.as_ref(),
+        &HookType::PreInstall,
+        repo.root(),
+    )?;
 
     let packages = repo
         .config
@@ -55,5 +68,12 @@ pub fn install(
     }
 
     println!("Installed all packages");
+
+    hooks::run(
+        repo.config.hooks.as_ref(),
+        &HookType::PostInstall,
+        repo.root(),
+    )?;
+
     Ok(())
 }
