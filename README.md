@@ -11,6 +11,7 @@ A simple dotfiles manager written in Rust.
 - **Pull Files**: Update your repository with the latest changes from your local dotfiles
 - **Diff Files**: Check that your configuration matches your deployed dotfiles
 - **Package Management**: Declare system packages with install commands and dependency tracking
+- **Hooks**: Run scripts before/after push, pull, and install operations
 - **TOML Configuration**: Configuration file for easy editing and version control
 
 ## Installation
@@ -138,6 +139,10 @@ optional = ["fastfetch"]
 install_cmd = "sudo apt install"
 dependencies = ["build-essential"]
 optional = ["neofetch"]
+
+[hooks]
+pre_push = "~/dotfiles/hooks/pre-push.sh"
+post_install = "~/dotfiles/hooks/post-install.sh"
 ```
 
 ## Package Management
@@ -210,6 +215,29 @@ repository = "~/dotfiles"
 
 If this file exists, `dotfm` will use that path as the default repository. If neither the `--repository` flag is provided nor the global configuration exists, it defaults to the current working directory.
 
+## Hooks
+
+Hooks allow you to run scripts before or after certain operations. If a hook script exits with a non-zero status, the operation is aborted.
+
+Available hooks:
+
+- `pre_push`, `post_push` - Run before/after pushing dotfiles
+- `pre_pull`, `post_pull` - Run before/after pulling dotfiles
+- `pre_install`, `post_install` - Run before/after installing packages
+
+### Set a hook
+
+```bash
+dotfm hook set pre-push ~/dotfiles/hooks/pre-push.sh
+dotfm hook set post-install ~/dotfiles/hooks/post-install.sh
+```
+
+### Remove a hook
+
+```bash
+dotfm hook remove pre-push
+```
+
 ## Planned (or thinking about it)
 
 - **Template variables**: Variable substitution in config files
@@ -221,10 +249,6 @@ If this file exists, `dotfm` will use that path as the default repository. If ne
   - `[profiles.laptop]`, `[profiles.work]`, etc.
   - Override variables, files, and packages per profile
   - `dotfm push --profile laptop`
-
-- **Hooks**: Run scripts at lifecycle events
-  - `pre_push`, `post_push`, `pre_pull`, `post_pull`
-  - Per-file or global hooks
 
 - **Remote repository support**: Bootstrap from a git URL
   - ?`dotfm clone <URL>` - Clone and setup dotfiles repo
